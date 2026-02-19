@@ -14,7 +14,8 @@ src/
 │   └── BackofficeLayout.vue   # Perulo Central backoffice
 ├── lib/
 │   ├── constants.ts           # Roles, levels, headroom thresholds, defaults
-│   ├── supabase.ts            # Supabase client initialization
+│   ├── database.types.ts      # Auto-generated TypeScript types from Supabase schema
+│   ├── supabase.ts            # Typed Supabase client (createClient<Database>)
 │   └── utils.ts               # cn() helper for Tailwind class merging
 ├── modules/
 │   ├── auth/views/            # LoginView
@@ -41,7 +42,8 @@ src/
 | `src/main.ts` | App bootstrap: creates Vue app, registers Pinia + Router |
 | `src/router/index.ts` | All routes with lazy-loaded modules, role-based meta |
 | `src/stores/auth.ts` | Central auth state (Supabase session, user role) |
-| `src/lib/supabase.ts` | Supabase client singleton |
+| `src/lib/supabase.ts` | Typed Supabase client singleton (`createClient<Database>`) |
+| `src/lib/database.types.ts` | Auto-generated types from Supabase schema |
 | `src/lib/constants.ts` | System constants: roles, levels, headroom thresholds |
 
 ## Core Modules
@@ -98,6 +100,29 @@ src/
 | `type-check` | `vue-tsc --build` | TypeScript type validation |
 | `lint` | `run-s lint:oxlint lint:eslint` | Run all linters |
 | `format` | `prettier --write src/` | Format source files |
+
+## Database
+
+### Supabase Project
+- **Project ID**: `ajvrrrwmdunswolasuex`
+- **Region**: us-west-2
+- **PostgreSQL**: 17.6
+
+### Tables (Phase 1)
+| Table | Rows | RLS |
+|-------|------|-----|
+| `companies` | — | Enabled |
+| `company_locations` | — | Enabled |
+| `profiles` | — | Enabled |
+| `company_members` | — | Enabled |
+
+### Migrations
+| File | Description |
+|------|-------------|
+| `supabase/migrations/20260219_001_create_foundation_tables.sql` | Foundation: companies, locations, profiles, members + RLS |
+
+### Regenerating Types
+When the schema changes, regenerate `src/lib/database.types.ts` from Supabase MCP or CLI.
 
 ## Environment Variables
 

@@ -111,11 +111,26 @@ src/modules/<module-name>/
 - Actions for async operations (Supabase calls)
 
 ### Supabase Patterns
-- Client singleton in `src/lib/supabase.ts`
+- Client singleton in `src/lib/supabase.ts`, typed with `createClient<Database>`
 - Access via `useSupabase()` composable
 - RLS policies enforce multi-tenancy at DB level
 - Edge Functions for complex server-side logic
 - Database triggers for atomic operations (point transactions)
+- Types auto-generated from schema in `src/lib/database.types.ts`
+
+### Database Conventions
+- **Table names**: `snake_case`, plural (e.g., `companies`, `company_members`)
+- **Column names**: `snake_case` (e.g., `company_id`, `created_at`)
+- **Primary keys**: `id uuid default gen_random_uuid()`
+- **Timestamps**: Every table has `created_at timestamptz default now()`; mutable tables also have `updated_at` with auto-trigger
+- **Foreign keys**: Named explicitly, with `on delete cascade` or `on delete set null` as appropriate
+- **Indexes**: On all foreign keys and frequently queried columns
+- **CHECK constraints**: For enum-like columns (role, level, status) instead of PostgreSQL enums
+- **RLS**: Enabled on every public table, no exceptions
+- **Functions**: Always set `search_path = ''` to avoid security warnings
+- **Security definer**: Only on functions that need to bypass RLS (triggers, RLS helpers)
+- **Migration files**: Named `YYYYMMDD_NNN_description.sql` in `supabase/migrations/`
+- **Multi-tenancy**: Every data table includes `company_id` referencing `companies(id)`
 
 ---
 

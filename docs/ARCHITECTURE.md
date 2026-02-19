@@ -87,6 +87,52 @@ Real-time budget control calculating: `headroom_% = (planned_budget - (redemptio
 - Recalculated each campaign/year based on points earned
 - Last level retained as starting point for next cycle
 
+## Database Schema
+
+### Phase 1 — Foundation (current)
+
+```
+┌──────────────┐     ┌───────────────────┐     ┌──────────────┐
+│  companies   │────<│  company_members   │>────│   profiles   │
+│              │     │  (role, level,     │     │  (extends    │
+│  slug        │     │   status)          │     │  auth.users) │
+│  settings    │     │                    │     │  dni, name   │
+│  active      │     │  unique(profile,   │     │  is_perulo_  │
+│              │     │         company)   │     │    admin     │
+└──────┬───────┘     └────────┬──────────┘     └──────────────┘
+       │                      │
+       │              ┌───────┴──────────┐
+       └─────────────>│company_locations  │
+                      │  (fundos, sedes)  │
+                      │  code, active     │
+                      └──────────────────┘
+```
+
+| Table | Purpose | RLS |
+|-------|---------|-----|
+| `companies` | Tenant — client companies | Members read, admins update, perulo_admin full |
+| `company_locations` | Physical locations per company | Members read, admins CRUD |
+| `profiles` | Extended user profile (linked to `auth.users`) | Own profile + company admins/supervisors |
+| `company_members` | User↔Company pivot with role, level, status | Members read co-members, admins CRUD |
+
+### Key Database Functions
+| Function | Type | Purpose |
+|----------|------|---------|
+| `handle_new_user()` | Trigger (on auth.users INSERT) | Auto-creates profile on signup |
+| `handle_updated_at()` | Trigger (on UPDATE) | Sets `updated_at = now()` |
+| `is_perulo_admin()` | RLS helper | Checks if current user is Perulo superadmin |
+| `is_company_member(company_id)` | RLS helper | Checks active membership in company |
+| `is_company_admin(company_id)` | RLS helper | Checks admin role in company |
+
+### Schema Phases (planned)
+| Phase | Tables | Status |
+|-------|--------|--------|
+| 1 — Foundation | companies, company_locations, profiles, company_members | Done |
+| 2 — Points | wallets, point_transactions | Planned |
+| 3 — Rewards | reward_catalog, reward_redemptions | Planned |
+| 4 — Engagement | surveys, evaluations, survey_responses | Planned |
+| 5 — Communication | messages, campaigns | Planned |
+
 ## Development Roadmap
 
 | Phase | Focus | Status |
