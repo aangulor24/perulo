@@ -6,6 +6,20 @@ All notable changes to Perulo are documented here in reverse chronological order
 
 ## 2026-02-19
 
+### Database Phase 1 — Foundation Tables
+- Created `companies` table (tenant/client companies)
+- Created `company_locations` table (fundos, sedes, plantas per company)
+- Created `profiles` table (extends auth.users with DNI, name, admin flag)
+- Created `company_members` table (user↔company pivot with role, level, status)
+- Added indexes on all foreign keys and DNI
+- Created utility functions: `handle_updated_at`, `handle_new_user` (auto-profile on signup)
+- Created RLS helper functions: `is_perulo_admin`, `is_company_member`, `is_company_admin`
+- Enabled RLS on all tables with policies for: own profile, company members, admins, perulo admins
+- Fixed all `search_path` security warnings on functions
+- Generated TypeScript types from Supabase schema (`database.types.ts`)
+- Connected typed Supabase client (`createClient<Database>`)
+- Configured `.env` with Supabase project credentials
+
 ### Project Initialization — Full Stack Setup
 - Defined tech stack: Vue 3 + Vite + TypeScript + Tailwind CSS v4 + Supabase
 - Created Vue 3 + Vite project with TypeScript strict mode
